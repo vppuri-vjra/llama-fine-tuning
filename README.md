@@ -20,6 +20,23 @@ Feedback Classifier   (category, severity, system, platform, sentiment, ...)
 Engineering Insight Writer   (title, summary, affected components, priority, ...)
 ```
 
+## Business problem
+
+When the base model (`meta-llama/Llama-3.1-8B-Instruct`) receives vague feedback
+like *"This app is garbage"*, it tends to invent technical details — fabricated
+system names, made-up reproduction steps, imaginary root causes. This is
+hallucination: the model generates a confident, professional-looking engineering
+ticket from nothing.
+
+Fine-tuning is meant to teach each agent the correct behavior instead: the
+Classifier should flag vague feedback as `UNCLEAR` with `AFFECTED_SYSTEM: UNKNOWN`,
+and the Insight Writer should output "Insufficient feedback for engineering
+action" and recommend reaching out to the user rather than fabricating a ticket.
+The training data reflects this directly — 10 detailed examples with grounded
+outputs, plus 5 corrected vague-feedback examples that teach the "insufficient
+data" response. See `docs/fine_tuning_demo_guide.pdf` (the course-provided demo
+guide) for the full assignment brief.
+
 ## Environment
 
 | Item | Configuration |
@@ -108,6 +125,7 @@ data/        Instructor-supplied training data (15 examples per adapter, JSONL)
 adapters/    LoRA adapter configs (adapter_config.json only — the ~40MB
              adapters.safetensors weight files are excluded from version control)
 workflows/   The n8n workflow JSON (two-agent classifier → writer pipeline)
+docs/        Course-provided demo guide (business problem, file manifest, setup steps)
 results/     Raw DeepEval post-fine-tuning terminal output + model download state
 notes/       Full working notes: exercise setup, baseline runs (F1–F8),
              baseline DeepEval results, LoRA training results, post-fine-tuning
